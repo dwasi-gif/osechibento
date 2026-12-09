@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오세치 취향 도시락</title>
+<meta name="claude:search" content="오세치 요리 도시락 상자 모양의 3×3 작품 취향표. 좋아하는 작품 이미지 아홉 개를 칸마다 담고, 제목과 이름표를 고쳐 PNG로 저장하는 나만의 취향 전시판. 검은 칠기 상자와 금빛 테두리가 특징입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;800&display=swap">
+<style>
+:root{--bg:#efe6d2;--tx:#2a1d16;--gold:#c9a24b;--red:#b3261e;--lac:#17110e;--paper:#fbf6ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241b16;--tx:#f1e6d0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Serif KR",serif;padding:16px}
+.wrap{max-width:720px;margin:0 auto}
+.banner{background:var(--paper);color:#2a1d16;border:3px solid var(--gold);outline:3px solid var(--red);outline-offset:-9px;text-align:center;padding:20px 12px 16px;position:relative}
+.banner h1{margin:0;font-size:clamp(24px,6vw,40px);font-weight:800;letter-spacing:.06em}
+.banner p{margin:6px 0 0;font-size:clamp(11px,2.6vw,14px)}
+.banner .fl{position:absolute;top:8px;font-size:26px}.fl.l{left:14px}.fl.r{right:14px}
+.edit{all:unset;cursor:pointer;font-size:12px;color:#7a5a1e;margin-left:6px}
+.box{margin-top:14px;background:var(--lac);padding:12px;border:3px solid var(--red);border-radius:6px;box-shadow:0 0 0 5px #000}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{background:#2a1f19;border:2px solid var(--gold);border-radius:10px;padding:5px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:5px}
+.img{aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:#120c09;position:relative;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:28px}
+.img img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.img.empty{border:1.5px dashed #7c6224}
+.no{position:absolute;left:5px;top:5px;z-index:2;background:var(--red);color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tag{background:var(--paper);color:#2a1d16;font-size:clamp(10px,2.4vw,13px);text-align:center;padding:5px 2px;min-height:26px;border-radius:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+.bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button.b{font:inherit;cursor:pointer;border:2px solid var(--gold);background:var(--red);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px}
+button.b.s{background:transparent;color:var(--tx)}
+.note{font-size:12px;opacity:.75;margin-top:10px;line-height:1.6}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.ov.on{display:flex}
+.m{background:var(--paper);color:#2a1d16;border:3px solid var(--gold);border-radius:10px;width:100%;max-width:440px;max-height:92vh;overflow:auto;padding:16px}
+.m h2{margin:0 0 10px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.m input[type=text]{width:100%;padding:8px;border:1px solid #b9a577;border-radius:6px;font:inherit;background:#fff;color:#2a1d16}
+.m label{font-size:12px;display:block;margin-top:8px}
+.m input[type=range]{width:100%}
+.pv{width:150px;aspect-ratio:3/4;margin:8px auto;border:2px solid var(--gold);overflow:hidden;position:relative;background:#120c09;touch-action:none;cursor:grab}
+.pv img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner"><span class="fl l">🌸</span><span class="fl r">🌸</span>
+    <h1><span id="ttl"></span><button class="edit" id="et">✎ 수정</button></h1>
+    <p>~새해를 맞으며 좋아하는 작품 아홉 가지를 담아~</p>
+  </div>
+  <div class="box"><div class="grid" id="g"></div></div>
+  <div class="bar"><button class="b" id="sv">고화질 PNG 저장</button><button class="b s" id="rs">전체 초기화</button></div>
+  <div class="note">칸을 누르면 이미지를 추가하고 이름표를 쓸 수 있어요. 이미지는 3:4 비율로 담기며, 작업 내용은 이 브라우저에 자동 저장됩니다. 외부 주소 이미지는 사이트 정책에 따라 PNG 저장이 제한될 수 있어요.</div>
+</div>
+
+<div class="ov" id="ov"><div class="m">
+  <h2 id="mh">이미지 담기</h2>
+  <div class="row"><button class="b" id="pf">사진 / 파일 선택</button><button class="b s" id="pp" style="color:#2a1d16">붙여넣기</button></div>
+  <input type="file" id="fi" accept="image/*" hidden>
+  <label>이미지 주소</label>
+  <div class="row" style="margin-top:4px"><input type="text" id="ur" placeholder="https://..." style="flex:1"><button class="b" id="ul">불러오기</button></div>
+  <label>작품 이름</label><input type="text" id="nm" maxlength="30" placeholder="이름표에 들어갈 글">
+  <div id="ed" style="display:none">
+    <div class="pv" id="pv"><img id="pi" alt=""></div>
+    <label>확대·축소</label><input type="range" id="zs" min="1" max="3" step="0.01">
+    <label>가로 위치</label><input type="range" id="xs" min="-50" max="50" step="0.5">
+    <label>세로 위치</label><input type="range" id="ys" min="-50" max="50" step="0.5">
+    <div class="row"><button class="b s" id="rp" style="color:#2a1d16">위치 초기화</button><button class="b s" id="dl" style="color:#2a1d16">이미지 지우기</button></div>
+  </div>
+  <div class="row" style="justify-content:flex-end"><button class="b" id="ok">완료</button></div>
+</div></div>
+
+<div class="ov" id="ov2"><div class="m">
+  <h2>제목 수정</h2><input type="text" id="ti" maxlength="40">
+  <div class="row" style="justify-content:flex-end"><button class="b s" id="tr" style="color:#2a1d16">기본값</button><button class="b" id="ta">적용</button></div>
+</div></div>
+
+<script>
+var KEY="osechi-fav-v1",DEF="오세치 취향 도시락",NUM="一二三四五六七八九".split("");
+var S={title:DEF,cells:[null,null,null,null,null,null,null,null,null]},cur=-1;
+var $=function(i){return document.getElementById(i)};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.cells&&d.cells.length==9)S=d}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert("저장 공간이 부족해요. 이미지를 줄여 주세요.")}}
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tf(c){return "translate("+c.x+"%,"+c.y+"%) scale("+c.z+")"}
+function render(){
+  $("ttl").textContent=S.title;
+  $("g").innerHTML=S.cells.map(function(c,i){
+    var im=c?'<div class="img"><img src="'+esc(c.src)+'" style="transform:'+tf(c)+'" alt=""></div>':'<div class="img empty">＋</div>';
+    return '<div class="cell" data-i="'+i+'"><span class="no">'+NUM[i]+'</span>'+im+'<div class="tag">'+esc(c?c.name:"")+'&nbsp;</div></div>'}).join("");
+}
+$("g").onclick=function(e){var c=e.target.closest(".cell");if(c)openM(+c.dataset.i)};
+function openM(i){cur=i;var c=S.cells[i];$("nm").value=c?c.name:"";$("ur").value="";$("mh").textContent=NUM[i]+"の重 · 이미지 담기";syncEd();$("ov").classList.add("on")}
+function syncEd(){var c=S.cells[cur];$("ed").style.display=c?"block":"none";if(c){$("pi").src=c.src;$("pi").style.transform=tf(c);$("zs").value=c.z;$("xs").value=c.x;$("ys").value=c.y}}
+function setImg(src){var o=S.cells[cur]||{name:"",z:1,x:0,y:0};o.src=src;S.cells[cur]=o;save();render();syncEd()}
+function shrink(img,url){
+  try{var s=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement("canvas");
+    cv.width=Math.round(img.naturalWidth*s);cv.height=Math.round(img.naturalHeight*s);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);setImg(cv.toDataURL("image/jpeg",.85))
+  }catch(e){setImg(url)}
+}
+function fromBlob(b){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){shrink(im,u)};im.src=u}
+$("pf").onclick=function(){$("fi").click()};
+$("fi").onchange=function(){if(this.files[0])fromBlob(this.files[0]);this.value=""};
+$("pp").onclick=async function(){
+  try{var it=await navigator.clipboard.read();for(var k of it){var t=k.types.find(function(x){return x.indexOf("image/")==0});if(t){fromBlob(await k.getType(t));return}}alert("클립보드에 이미지가 없어요.")}
+  catch(e){alert("붙여넣기 권한이 없어요. 이 창이 열린 상태에서 Ctrl+V(⌘V)를 눌러 보세요.")}
+};
+document.addEventListener("paste",function(e){if(!$("ov").classList.contains("on"))return;
+  for(var it of e.clipboardData.items){if(it.type.indexOf("image/")==0){fromBlob(it.getAsFile());e.preventDefault();return}}});
+$("ul").onclick=function(){var u=$("ur").value.trim();if(!u)return;var im=new Image();im.crossOrigin="anonymous";
+  im.onload=function(){shrink(im,u)};im.onerror=function(){alert("이미지를 불러오지 못했어요.")};im.src=u};
+$("nm").oninput=function(){var c=S.cells[cur];if(c){c.name=this.value;save();render()}else{S.cells[cur]={src:"",name:this.value,z:1,x:0,y:0};}};
+["zs","xs","ys"].forEach(function(id){$(id).oninput=function(){var c=S.cells[cur];if(!c)return;c.z=+$("zs").value;c.x=+$("xs").value;c.y=+$("ys").value;$("pi").style.transform=tf(c);save();render()}});
+$("rp").onclick=function(){var c=S.cells[cur];c.z=1;c.x=0;c.y=0;save();render();syncEd()};
+$("dl").onclick=function(){S.cells[cur]=null;save();render();$("ov").classList.remove("on")};
+$("ok").onclick=function(){if(S.cells[cur]&&!S.cells[cur].src)S.cells[cur]=null;save();render();$("ov").classList.remove("on")};
+var dr=null;
+$("pv").onpointerdown=function(e){if(!S.cells[cur])return;this.setPointerCapture(e.pointerId);dr={x:e.clientX,y:e.clientY}};
+$("pv").onpointermove=function(e){if(!dr)return;var c=S.cells[cur],r=this.getBoundingClientRect();
+  c.x=Math.max(-50,Math.min(50,c.x+(e.clientX-dr.x)/r.width*100));c.y=Math.max(-50,Math.min(50,c.y+(e.clientY-dr.y)/r.height*100));
+  dr={x:e.clientX,y:e.clientY};$("pi").style.transform=tf(c);$("xs").value=c.x;$("ys").value=c.y;render()};
+$("pv").onpointerup=function(){dr=null;save()};
+$("pv").onwheel=function(e){var c=S.cells[cur];if(!c)return;e.preventDefault();c.z=Math.max(1,Math.min(3,c.z-e.deltaY*.002));$("zs").value=c.z;$("pi").style.transform=tf(c);render();save()};
+$("et").onclick=function(){$("ti").value=S.title;$("ov2").classList.add("on")};
+$("ta").onclick=function(){S.title=$("ti").value.trim()||DEF;save();render();$("ov2").classList.remove("on")};
+$("tr").onclick=function(){S.title=DEF;save();render();$("ov2").classList.remove("on")};
+$("rs").onclick=function(){if($("rs").dataset.c){S.title=DEF;S.cells=S.cells.map(function(){return null});save();render();$("rs").textContent="전체 초기화";delete $("rs").dataset.c}else{$("rs").dataset.c=1;$("rs").textContent="정말 지울까요? 한 번 더 누르세요";setTimeout(function(){$("rs").textContent="전체 초기화";delete $("rs").dataset.c},3000)}};
+[$("ov"),$("ov2")].forEach(function(o){o.onclick=function(e){if(e.target===o){if(o===$("ov"))$("ok").click();else o.classList.remove("on")}}});
+
+/* PNG export */
+function ld(src){return new Promise(function(res){if(!src)return res(null);var i=new Image();i.crossOrigin="anonymous";i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
+function rr(x,c,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);}
+$("sv").onclick=async function(){
+  var imgs=await Promise.all(S.cells.map(function(c){return ld(c&&c.src)}));
+  var W=1800,P=70,BH=230,IN=44,G=30,cw=(W-2*P-2*IN-2*G)/3,ih=cw*4/3,TG=70,pad=10,ch=ih+TG+pad*2+pad;
+  var y0=P+BH+36,bh=2*IN+3*ch+2*G,H=y0+bh+P,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  var ff='"Noto Serif KR",serif';
+  x.fillStyle="#efe6d2";x.fillRect(0,0,W,H);
+  x.fillStyle="#fbf6ea";x.fillRect(P,P,W-2*P,BH);x.strokeStyle="#c9a24b";x.lineWidth=8;x.strokeRect(P+4,P+4,W-2*P-8,BH-8);
+  x.strokeStyle="#b3261e";x.lineWidth=4;x.strokeRect(P+22,P+22,W-2*P-44,BH-44);
+  x.fillStyle="#2a1d16";x.textAlign="center";x.textBaseline="middle";
+  x.font="800 84px "+ff;x.fillText(S.title,W/2,P+98);x.font="500 30px "+ff;x.fillText("~새해를 맞으며 좋아하는 작품 아홉 가지를 담아~",W/2,P+168);
+  x.font="56px serif";x.fillText("🌸",P+80,P+BH/2);x.fillText("🌸",W-P-80,P+BH/2);
+  x.fillStyle="#000";x.fillRect(P-10,y0-10,W-2*P+20,bh+20);x.fillStyle="#17110e";x.fillRect(P,y0,W-2*P,bh);
+  x.strokeStyle="#b3261e";x.lineWidth=8;x.strokeRect(P+4,y0+4,W-2*P-8,bh-8);
+  for(var i=0;i<9;i++){
+    var cx=P+IN+(i%3)*(cw+G),cy=y0+IN+Math.floor(i/3)*(ch+G),c=S.cells[i];
+    x.fillStyle="#2a1f19";rr(x,0,cx,cy,cw,ch,22);x.fill();x.strokeStyle="#c9a24b";x.lineWidth=5;x.stroke();
+    var ix=cx+pad,iy=cy+pad,iw=cw-2*pad,ihh=iw*4/3;
+    x.save();rr(x,0,ix,iy,iw,ihh,14);x.clip();x.fillStyle="#120c09";x.fillRect(ix,iy,iw,ihh);
+    var im=imgs[i];
+    if(im&&c){var s=Math.max(iw/im.naturalWidth,ihh/im.naturalHeight)*c.z,dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+      x.drawImage(im,ix+iw/2-dw/2+c.x/100*iw,iy+ihh/2-dh/2+c.y/100*ihh,dw,dh)}
+    else{x.fillStyle="#c9a24b";x.font="60px "+ff;x.fillText("＋",ix+iw/2,iy+ihh/2)}
+    x.restore();
+    x.fillStyle="#b3261e";x.beginPath();x.arc(ix+36,iy+36,26,0,7);x.fill();x.fillStyle="#fff";x.font="500 28px "+ff;x.fillText(NUM[i],ix+36,iy+37);
+    x.fillStyle="#fbf6ea";x.fillRect(ix,iy+ihh+pad,iw,TG-pad);
+    x.fillStyle="#2a1d16";x.font="500 32px "+ff;x.fillText(c?c.name:"",ix+iw/2,iy+ihh+pad+(TG-pad)/2,iw-20);
+  }
+  try{var a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="osechi-favorites.png";a.click()}
+  catch(e){alert("외부 주소 이미지 때문에 PNG 저장이 막혔어요. 파일로 다시 올려 주세요.")}
+};
+load();render();
+</script>
+</body>
+</html>
